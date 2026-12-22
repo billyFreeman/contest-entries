@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RxLogix — Navigation, mobile and module template</title>
+<style>
+  :root{
+    --ink:#151210;--ink-2:#4b4440;--muted:#8b847e;--line:#e8e3dd;--line-2:#f1ede8;
+    --paper:#fff;--sand:#f8f5f2;--orange:#e2551d;--orange-ink:#b53f12;--orange-soft:#fdefe7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1440px;background:var(--paper);color:var(--ink);font-family:"Noto Sans",sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{width:1240px;margin:0 auto}
+  .lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .mono{font-family:"Noto Sans Mono",monospace;font-size:12px}
+  .sheet-head{padding:44px 0 30px;border-bottom:1px solid var(--ink)}
+  .sheet-head h1{font-size:34px;letter-spacing:-.03em;font-weight:700;margin-top:10px}
+  .sheet-head .sub{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-top:12px}
+  .sheet-head p{font-size:14px;color:var(--ink-2);max-width:640px}
+  .sec{padding:56px 0 10px}
+  .sec-h{display:flex;align-items:baseline;gap:16px;margin-bottom:22px}
+  .sec-h .n{font-family:"Noto Sans Mono",monospace;font-size:11px;color:var(--orange);letter-spacing:.1em}
+  .sec-h h2{font-size:26px;letter-spacing:-.025em;font-weight:700}
+  .sec-h .req{margin-left:auto;font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+  .note{font-size:12.5px;color:var(--muted);margin-top:14px;max-width:900px}
+
+  /* browser frame */
+  .frame{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}
+  .fbar{height:34px;background:var(--sand);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 12px}
+  .fbar i{width:8px;height:8px;border-radius:50%;background:#dcd5cd}
+  .fbar .u{margin-left:12px;font-size:11px;color:var(--muted);font-family:"Noto Sans Mono",monospace}
+
+  /* header + mega menu */
+  .hdr{height:70px;display:flex;align-items:center;gap:36px;padding:0 30px;border-bottom:1px solid var(--line)}
+  .logo{font-size:21px;font-weight:700;letter-spacing:-.03em}
+  .logo span{color:var(--orange)}
+  .nav{display:flex;gap:26px;font-size:14px;font-weight:500;color:var(--ink-2)}
+  .nav .on{color:var(--orange)}
+  .nav i{font-style:normal;font-size:9px;color:var(--muted);margin-left:5px;position:relative;top:-1px}
+  .hdr-r{margin-left:auto;display:flex;align-items:center;gap:16px}
+  .sbox{width:140px;height:34px;border:1px solid var(--line);border-radius:3px;display:flex;align-items:center;gap:7px;padding:0 10px;color:var(--muted);font-size:12.5px}
+  .lang{font-size:12.5px;color:var(--ink-2);font-weight:500}
+  .lang b{color:var(--ink)} .lang em{font-style:normal;color:var(--line);margin:0 6px}
+  .btn{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:3px;background:var(--orange);color:#fff;font-size:13.5px;font-weight:600;text-decoration:none}
+
+  .mega{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 250px;gap:0;border-bottom:1px solid var(--line);background:#fff}
+  .mcol{padding:26px 24px 30px;border-right:1px solid var(--line-2)}
+  .mcol:last-child{border-right:none;background:var(--sand)}
+  .mcol h5{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;justify-content:space-between}
+  .mcol h5 b{color:var(--orange);font-weight:700}
+  .mcol a{display:block;font-size:13.5px;color:var(--ink);text-decoration:none;padding:5px 0;font-weight:500}
+  .mcol a small{color:var(--muted);font-weight:400;font-size:12px;display:block;line-height:1.4}
+  .ai-rail{padding:26px 22px}
+  .ai-rail .chip{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--orange);color:#fff;padding:3px 7px;border-radius:2px}
+  .ai-rail h6{font-size:15px;font-weight:700;letter-spacing:-.01em;margin:12px 0 6px}
+  .ai-rail p{font-size:12px;color:var(--ink-2);line-height:1.5}
+  .ai-rail a{display:inline-block;margin-top:12px;font-size:12.5px;font-weight:600;color:var(--orange);text-decoration:none}
+
+  /* mobile row */
+  .phones{display:flex;gap:34px;align-items:flex-start}
+  .phone{width:372px;border:1px solid #d9d2cb;border-radius:26px;padding:9px;background:#fff;box-shadow:0 20px 44px -30px rgba(0,0,0,.4)}
+  .pscreen{min-height:600px;border-radius:19px;overflow:hidden;border:1px solid var(--line-2);position:relative;background:#fff}
+  .pstat{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:10px;color:var(--muted);border-bottom:1px solid var(--line-2)}
+  .phead{height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line)}
+  .phead .logo{font-size:17px}
+  .phead .menu{margin-left:auto;display:flex;gap:5px;flex-direction:column}
+  .phead .menu i{width:16px;height:1.6px;background:var(--ink);display:block}
+  .phead .demo{font-size:11px;font-weight:600;color:#fff;background:var(--orange);padding:6px 9px;border-radius:2px}
+  .pbody{padding:20px 18px}
+  .pbody .kick{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .pbody h3{font-size:28px;line-height:1.06;letter-spacing:-.03em;font-weight:700;margin:10px 0 12px}
+  .pbody h3 .thin{font-weight:400;color:var(--ink-2)}
+  .pbody p.lede{font-size:13px;color:var(--ink-2);line-height:1.5}
+  .pbtn{display:block;text-align:center;background:var(--orange);color:#fff;font-size:13px;font-weight:600;padding:12px;border-radius:3px;margin-top:16px;text-decoration:none}
+  .pbtn.gh{background:#fff;color:var(--ink);border:1px solid var(--line);margin-top:9px}
+  .pcard{border:1px solid var(--line);border-radius:4px;padding:12px;margin-top:16px}
+  .pcard .r{display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px solid var(--line-2)}
+  .pcard .r:last-child{border-bottom:none}
+  .pcard .r b{font-weight:600}
+  .pfilm{margin-top:14px;background:var(--ink);border-radius:4px;padding:10px;display:flex;gap:10px;align-items:center;color:#fff}
+  .pfilm .pp{width:26px;height:26px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:9px;padding-left:1px;flex:none}
+  .pfilm b{font-size:11.5px;display:block}
+  .pfilm span{font-size:9.5px;color:#b9b2ac}
+  .drawer{position:absolute;inset:26px 0 0 0;background:#fff;border-top:1px solid var(--line);padding:12px 18px}
+  .drawer .dt{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;padding:8px 0;border-bottom:1px solid var(--line)}
+  .drawer .dt span{color:var(--orange);font-size:13px}
+  .dgroup{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:9px 0 2px;font-weight:600}
+  .dlink{font-size:12px;color:var(--ink);padding:2.5px 0;display:block}
+  .pdom{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .pdom div{border:1px solid var(--line);border-radius:4px;padding:9px 10px;font-size:11px;font-weight:600;line-height:1.3}
+  .pdom div span{display:block;font-weight:400;color:var(--muted);font-size:9.5px;margin-top:2px}
+
+  /* module template */
+  .mod{padding:0 0 30px}
+  .crumb{font-size:11.5px;color:var(--muted);padding:18px 30px 0;display:flex;gap:8px;align-items:center}
+  .crumb b{color:var(--ink);font-weight:600}
+  .mod-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;padding:22px 30px 30px}
+  .mod-hero h3{font-size:44px;line-height:1.04;letter-spacing:-.035em;font-weight:700;margin:8px 0 14px}
+  .mod-hero p{font-size:15px;color:var(--ink-2);max-width:520px}
+  .wf{border:1px solid var(--line);border-radius:5px;padding:16px 18px;background:var(--sand)}
+  .wf h6{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .wstep{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:12.5px}
+  .wstep i{width:17px;height:17px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:9px;font-style:normal;color:var(--muted);flex:none;margin-top:1px}
+  .wstep.on i{background:var(--orange);border-color:var(--orange);color:#fff}
+  .mod-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-top:1px solid var(--line);margin:0 30px}
+  .mc{padding:20px 24px 22px;border-right:1px solid var(--line-2)}
+  .mc:last-child{border-right:none}
+  .mc h6{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .mc ul{list-style:none;font-size:12.5px;color:var(--ink-2)}
+  .mc li{padding:3px 0 3px 15px;position:relative}
+  .mc li:before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:1px;background:var(--orange)}
+  .mod-cta{display:flex;align-items:center;justify-content:space-between;margin:0 30px;padding:16px 20px;background:var(--ink);border-radius:5px;color:#fff;margin-top:22px}
+  .mod-cta b{font-size:14px}
+  .mod-cta span{font-size:11.5px;color:#c6bfb8;display:block;margin-top:2px}
+  .mod-cta .btn{background:var(--orange)}
+  .rel{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .rel span{font-size:11.5px;border:1px solid var(--line);border-radius:2px;padding:5px 9px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div style="position:relative;z-index:99;background:#151210;color:#fff;font-family:'Noto Sans',sans-serif;font-size:12.5px;letter-spacing:.02em;padding:9px 24px;display:flex;gap:18px;align-items:center">
+<span style="color:#9a938d">RxLogix concept</span>
+<a href="./index.html" style="color:#fff;text-decoration:none;border-bottom:1px solid #e2551d;padding-bottom:1px">Board 1 · Homepage</a>
+<a href="./navigation.html" style="color:#c6bfb8;text-decoration:none">Board 2 · Navigation and templates</a>
+<a href="./system.html" style="color:#c6bfb8;text-decoration:none">Board 3 · Form and system</a>
+<span style="margin-left:auto;color:#7d7772">Contest entry, Freelancer.com</span>
+</div>
+
+<div class="wrap sheet-head">
+  <span class="lbl">RxLogix website concept · board 2 of 3</span>
+  <h1>Navigation, mobile and the module template</h1>
+  <div class="sub">
+    <p>Built from RxLogix_Website_Requirements.xlsx: the 14 modules in the Platform menu, one level of dropdowns, the mobile menu without a second expansion, and the shared module template.</p>
+    <span class="mono" style="color:#8b847e">NAV-01 – NAV-07 · PLA-01 – PLA-05</span>
+  </div>
+</div>
+
+<!-- A. MEGA MENU -->
+<div class="wrap sec">
+  <div class="sec-h"><span class="n">A</span><h2>Platform menu: all 14 modules in one panel</h2><span class="req">NAV-02 · NAV-03 · PLA-01</span></div>
+  <div class="frame">
+    <div class="fbar"><i></i><i></i><i></i><span class="u">rxlogix.com</span></div>
+    <div class="hdr">
+      <div class="logo">Rx<span>Logix</span></div>
+      <div class="nav"><span class="on">Platform<i>▾</i></span><span>Solutions<i>▾</i></span><span>PVOne.AI</span><span>Interact</span><span>Company<i>▾</i></span></div>
+      <div class="hdr-r">
+        <div class="sbox"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8b847e" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg> Search</div>
+        <div class="lang"><b>EN</b><em>|</em>日本語</div>
+        <a class="btn" href="#">Request a Demo</a>
+      </div>
+    </div>
+    <div class="mega">
+      <div class="mcol">
+        <h5>PV Case Management <b>4</b></h5>
+        <a href="#">PV Case Management</a>
+        <a href="#">PV Triage</a>
+        <a href="#">PV Gateway</a>
+        <a href="#">PV Portal</a>
+      </div>
+      <div class="mcol">
+        <h5>PV Reports <b>5</b></h5>
+        <a href="#">PV Reports</a>
+        <a href="#">PV Central</a>
+        <a href="#">PV Quality</a>
+        <a href="#">PV Publisher</a>
+        <a href="#">PV Agreements</a>
+      </div>
+      <div class="mcol">
+        <h5>PV Signal <b>4</b></h5>
+        <a href="#">PV Signal</a>
+        <a href="#">PV Risk Manager</a>
+        <a href="#">PV Analytics</a>
+        <a href="#">PV Clinical</a>
+      </div>
+      <div class="mcol">
+        <h5>Shared data <b>1</b></h5>
+        <a href="#">PV DataHub</a>
+        <a href="#" style="margin-top:14px;color:var(--orange);font-weight:600;font-size:12.5px">All 14 modules →</a>
+      </div>
+      <div class="mcol ai-rail">
+        <span class="chip">1 layer</span>
+        <h6>PVOne.AI</h6>
+        <p>Intelligence across cases, reports and signals. Every suggestion carries a review point.</p>
+        <a href="#">Open PVOne.AI →</a>
+      </div>
+    </div>
+  </div>
+  <p class="note">One level of dropdowns, one menu open at a time, Escape closes and returns focus to the trigger. Search and the language switch sit outside the menu, as the brief asks.</p>
+</div>
+
+<!-- B. MOBILE -->
+<div class="wrap sec">
+  <div class="sec-h"><span class="n">B</span><h2>Mobile: the menu exposes all 14 without a second expansion</h2><span class="req">NAV-02 · HOM-01 · HOM-05</span></div>
+  <div class="phones">
+    <div class="phone">
+      <div class="pscreen">
+        <div class="pstat"><span>9:41</span><span>rxlogix.com</span></div>
+        <div class="phead">
+          <div class="logo">Rx<span>Logix</span></div>
+          <div class="menu"><i></i><i></i><i></i></div>
+        </div>
+        <div class="pbody">
+          <div class="kick">Pharmacovigilance technology</div>
+          <h3>You discover medicines. <span class="thin">We power drug safety.</span></h3>
+          <p class="lede">One platform for cases, reports and signals, with PVOne.AI inside every workflow.</p>
+          <a class="pbtn" href="#">Explore the Platform</a>
+          <a class="pbtn gh" href="#">▶ Watch Film · 2:40</a>
+          <div class="pcard">
+            <div class="r"><span>3 · Core products</span><b>→</b></div>
+            <div class="r"><span>14 · Connected modules</span><b>→</b></div>
+            <div class="r"><span>8 · Domains</span><b>→</b></div>
+            <div class="r"><span>1 · Intelligence layer</span><b>→</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="pscreen fixed" style="height:600px">
+        <div class="pstat"><span>9:41</span><span>Menu</span></div>
+        <div class="phead">
+          <div class="logo">Rx<span>Logix</span></div>
+          <div class="menu" style="margin-left:auto"><i style="transform:rotate(45deg) translateY(3px)"></i><i style="opacity:0"></i><i style="transform:rotate(-45deg) translateY(-3px)"></i></div>
+        </div>
+        <div class="drawer">
+          <div class="dt">Platform <span>–</span></div>
+          <div class="dgroup">PV Case Management · 4</div>
+          <a class="dlink">PV Case Management</a><a class="dlink">PV Triage</a><a class="dlink">PV Gateway</a><a class="dlink">PV Portal</a>
+          <div class="dgroup">PV Reports · 5</div>
+          <a class="dlink">PV Reports</a><a class="dlink">PV Central</a><a class="dlink">PV Quality</a><a class="dlink">PV Publisher</a><a class="dlink">PV Agreements</a>
+          <div class="dgroup">PV Signal · 4</div>
+          <a class="dlink">PV Signal</a><a class="dlink">PV Risk Manager</a><a class="dlink">PV Analytics</a><a class="dlink">PV Clinical</a>
+          <div class="dgroup">Shared data · 1</div>
+          <a class="dlink">PV DataHub</a>
+        </div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="pscreen">
+        <div class="pstat"><span>9:41</span><span>rxlogix.com/solutions</span></div>
+        <div class="phead">
+          <div class="logo">Rx<span>Logix</span></div>
+          <div class="menu"><i></i><i></i><i></i></div>
+        </div>
+        <div class="pbody">
+          <div class="kick">Solutions</div>
+          <h3 style="font-size:24px">Eight domains, one safety discipline.</h3>
+          <div class="pdom">
+            <div>Human Health<span>Adverse events</span></div>
+            <div>Animal Health<span>Veterinary reports</span></div>
+            <div>Medical Devices<span>Incidents</span></div>
+            <div>Cosmetovigilance<span>Skin reactions</span></div>
+            <div>Product Safety<span>Complaints</span></div>
+            <div>Medical Affairs<span>Scientific inquiries</span></div>
+            <div>Medical Inquiries<span>Information requests</span></div>
+            <div>Medication Errors<span>Dosing and labelling</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Every module is a plain link in the drawer, not a nested accordion. The same eight domain labels appear on the homepage grid and on the Solutions index.</p>
+</div>
+
+<!-- C. MODULE TEMPLATE -->
+<div class="wrap sec" style="padding-bottom:40px">
+  <div class="sec-h"><span class="n">C</span><h2>Module template, shown on PV Case Management</h2><span class="req">PLA-03 · PLA-04 · PLA-05 · MOD-01</span></div>
+  <div class="frame">
+    <div class="fbar"><i></i><i></i><i></i><span class="u">rxlogix.com/platform/pv-case-management/</span></div>
+    <div class="hdr" style="height:60px">
+      <div class="logo" style="font-size:19px">Rx<span>Logix</span></div>
+      <div class="nav" style="font-size:13px"><span>Platform<i>▾</i></span><span>Solutions<i>▾</i></span><span>PVOne.AI</span><span>Interact</span><span>Company<i>▾</i></span></div>
+      <div class="hdr-r"><div class="lang"><b>EN</b><em>|</em>日本語</div><a class="btn" href="#" style="height:34px">Request a Demo</a></div>
+    </div>
+    <div class="crumb"><span>Home</span><span>/</span><span>Platform</span><span>/</span><b>PV Case Management</b></div>
+    <div class="mod-hero">
+      <div>
+        <span class="lbl">PV Case Management · core product</span>
+        <h3>One case record from first report to submission.</h3>
+        <p>Intake, triage, follow-up and review happen in the same record, so a case is never re-keyed and every change is attributable.</p>
+        <div class="rel"><span>Related: PV Triage</span><span>PV Gateway</span><span>PV Portal</span><span>PV DataHub</span></div>
+      </div>
+      <div class="wf">
+        <h6>Workflow · synthetic case</h6>
+        <div class="wstep on"><i>1</i><span>Intake from email, portal and gateway</span></div>
+        <div class="wstep on"><i>2</i><span>Duplicate check against the case register</span></div>
+        <div class="wstep on"><i>3</i><span>Missing detail flagged, follow-up sent</span></div>
+        <div class="wstep on"><i>4</i><span>Response attached to the same record</span></div>
+        <div class="wstep"><i>5</i><span>Review, sign and submit</span></div>
+      </div>
+    </div>
+    <div class="mod-cols">
+      <div class="mc">
+        <h6>Business problem</h6>
+        <ul><li>Cases arrive in four formats</li><li>Follow-up lives in email</li><li>Duplicate reports inflate counts</li></ul>
+      </div>
+      <div class="mc">
+        <h6>Capabilities</h6>
+        <ul><li>Single case timeline</li><li>Duplicate detection</li><li>Follow-up tracking</li><li>Reviewer sign-off</li></ul>
+      </div>
+      <div class="mc">
+        <h6>AI use · PVOne.AI</h6>
+        <ul><li>Suggests seriousness, labelled</li><li>Model version kept</li><li>Reviewer decides and signs</li></ul>
+      </div>
+    </div>
+    <div class="mod-cta">
+      <div><b>See this case in your own data.</b><span>Opens the demo form with PV Case Management already selected.</span></div>
+      <a class="btn" href="#">Request a Demo</a>
+    </div>
+    <div style="height:22px"></div>
+  </div>
+  <p class="note">One template serves all 14 module pages: positioning, problem, capabilities, workflow, AI use, business value, related products and a demo action. Each page keeps its own URL and its own demo context.</p>
+</div>
+
+</body>
+</html>
