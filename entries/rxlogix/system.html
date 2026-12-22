@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RxLogix — Demo form, system and coverage</title>
+<style>
+  :root{
+    --ink:#151210;--ink-2:#4b4440;--muted:#8b847e;--line:#e8e3dd;--line-2:#f1ede8;
+    --paper:#fff;--sand:#f8f5f2;--orange:#e2551d;--orange-ink:#b53f12;--orange-soft:#fdefe7;--red:#c0341c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1440px;background:var(--paper);color:var(--ink);font-family:"Noto Sans",sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{width:1240px;margin:0 auto}
+  .lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .mono{font-family:"Noto Sans Mono",monospace;font-size:12px}
+  .sheet-head{padding:44px 0 30px;border-bottom:1px solid var(--ink)}
+  .sheet-head h1{font-size:34px;letter-spacing:-.03em;font-weight:700;margin-top:10px}
+  .sheet-head .sub{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-top:12px}
+  .sheet-head p{font-size:14px;color:var(--ink-2);max-width:660px}
+  .sec{padding:52px 0 8px}
+  .sec-h{display:flex;align-items:baseline;gap:16px;margin-bottom:20px}
+  .sec-h .n{font-family:"Noto Sans Mono",monospace;font-size:11px;color:var(--orange);letter-spacing:.1em}
+  .sec-h h2{font-size:26px;letter-spacing:-.025em;font-weight:700}
+  .sec-h .req{margin-left:auto;font-size:11.5px;color:var(--muted)}
+  .note{font-size:12.5px;color:var(--muted);margin-top:14px;max-width:980px}
+
+  /* demo form */
+  .formrow{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+  .panel{border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden}
+  .panel .ph{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:var(--sand)}
+  .panel .ph b{font-size:15px;letter-spacing:-.01em}
+  .panel .ph span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .pbody2{padding:22px}
+  .f{margin-bottom:15px}
+  .f label{display:block;font-size:12px;font-weight:600;margin-bottom:6px;letter-spacing:.01em}
+  .f label em{font-style:normal;color:var(--orange);margin-left:2px}
+  .in{height:40px;border:1px solid #d7d0c9;border-radius:3px;display:flex;align-items:center;padding:0 12px;font-size:13.5px;color:var(--ink-2);background:#fff}
+  .in.ph2{color:#b3aba3}
+  .in.foc{border-color:var(--orange);box-shadow:0 0 0 3px rgba(226,85,29,.16)}
+  .in.err{border-color:var(--red);box-shadow:0 0 0 3px rgba(192,52,28,.12)}
+  .errmsg{font-size:11.5px;color:var(--red);margin-top:5px;display:flex;gap:5px;align-items:center}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .consent{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:var(--ink-2);margin:6px 0 16px}
+  .box{width:15px;height:15px;border:1px solid #c9c1b9;border-radius:2px;flex:none;margin-top:1px}
+  .box.on{background:var(--orange);border-color:var(--orange);position:relative}
+  .box.on:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:2px solid #fff;border-top:none;border-left:none;transform:rotate(42deg)}
+  .submit{width:100%;height:46px;background:var(--orange);color:#fff;font-size:14px;font-weight:600;border:none;border-radius:3px;display:flex;align-items:center;justify-content:center}
+  .legal{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5}
+  .legal a{color:var(--ink-2)}
+  .side{border-left:2px solid var(--orange);padding:2px 0 2px 14px;font-size:12.5px;color:var(--ink-2);margin-bottom:18px}
+  .side b{display:block;color:var(--ink);font-size:13px;margin-bottom:3px}
+  .confirm{padding:26px 24px}
+  .confirm .tick{width:38px;height:38px;border-radius:50%;background:var(--orange-soft);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .confirm h4{font-size:20px;letter-spacing:-.02em;font-weight:700}
+  .confirm p{font-size:13px;color:var(--ink-2);margin-top:8px}
+  .refbox{margin-top:16px;border:1px solid var(--line);border-radius:4px;padding:12px 14px;display:flex;justify-content:space-between;font-size:12.5px}
+  .refbox b{font-family:"Noto Sans Mono",monospace;font-size:12.5px}
+
+  /* system */
+  .sys{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;margin-top:8px}
+  .block h5{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;font-weight:600}
+  .sw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:26px}
+  .sw div{border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .sw i{display:block;height:52px}
+  .sw p{font-size:10.5px;padding:7px 8px;line-height:1.35;color:var(--ink-2)}
+  .sw p b{display:block;font-size:10.5px;color:var(--ink)}
+  .type-row{display:flex;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid var(--line-2)}
+  .type-row .s{font-size:10.5px;color:var(--muted);width:96px;flex:none;font-family:"Noto Sans Mono",monospace}
+  .sp{display:flex;align-items:flex-end;gap:8px;margin-bottom:18px}
+  .sp div{background:var(--orange-soft);border:1px solid #f3ddcf;border-radius:2px}
+  .sp span{font-size:10px;color:var(--muted);font-family:"Noto Sans Mono",monospace;text-align:center;display:block;margin-top:5px}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .b{height:40px;padding:0 18px;border-radius:3px;display:inline-flex;align-items:center;font-size:13.5px;font-weight:600}
+  .b.p{background:var(--orange);color:#fff}
+  .b.s{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .b.f{background:var(--orange);color:#fff;box-shadow:0 0 0 3px rgba(226,85,29,.28)}
+  .b.d{background:#e6e1db;color:#a49b93}
+  .states{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .states .in{font-size:12.5px}
+
+  /* coverage */
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  th{text-align:left;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:0 10px 8px 0;border-bottom:1px solid var(--ink)}
+  td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--ink-2)}
+  td b{color:var(--ink);font-weight:600}
+  td.id{font-family:"Noto Sans Mono",monospace;font-size:11px;color:var(--ink)}
+  .tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.04em;padding:2px 7px;border-radius:2px}
+  .tag.done{background:var(--orange-soft);color:var(--orange-ink)}
+  .tag.tpl{background:#f0ece7;color:var(--ink-2)}
+  .tag.out{background:#fff;border:1px solid var(--line);color:var(--muted)}
+  .foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div style="position:relative;z-index:99;background:#151210;color:#fff;font-family:'Noto Sans',sans-serif;font-size:12.5px;letter-spacing:.02em;padding:9px 24px;display:flex;gap:18px;align-items:center">
+<span style="color:#9a938d">RxLogix concept</span>
+<a href="./index.html" style="color:#fff;text-decoration:none;border-bottom:1px solid #e2551d;padding-bottom:1px">Board 1 · Homepage</a>
+<a href="./navigation.html" style="color:#c6bfb8;text-decoration:none">Board 2 · Navigation and templates</a>
+<a href="./system.html" style="color:#c6bfb8;text-decoration:none">Board 3 · Form and system</a>
+<span style="margin-left:auto;color:#7d7772">Contest entry, Freelancer.com</span>
+</div>
+
+<div class="wrap sheet-head">
+  <span class="lbl">RxLogix website concept · board 3 of 3</span>
+  <h1>Demo form, design system and coverage</h1>
+  <div class="sub">
+    <p>The form is the only conversion path on the site, so it carries the most states: required fields, inline validation, consent left unchecked, a stored reference and a confirmation that cannot double-submit.</p>
+    <span class="mono" style="color:#8b847e">DEM-01 – DEM-04 · UTI-03 · DEL-05</span>
+  </div>
+</div>
+
+<div class="wrap sec">
+  <div class="sec-h"><span class="n">A</span><h2>Request a Demo: default and error state</h2><span class="req">DEM-01 · DEM-02 · UTI-04</span></div>
+  <div class="formrow">
+    <div class="panel">
+      <div class="ph"><b>Request a Demo</b><span>Default</span></div>
+      <div class="pbody2">
+        <div class="side"><b>Your selection carries over</b>PV Case Management · from the module page. Editable here.</div>
+        <div class="f"><label>Full name<em>*</em></label><div class="in foc">Amine Rahal</div></div>
+        <div class="f"><label>Work email<em>*</em></label><div class="in">a.rahal@clinic-group.com</div></div>
+        <div class="two">
+          <div class="f"><label>Organization<em>*</em></label><div class="in">Clinic Group Nord</div></div>
+          <div class="f"><label>Country<em>*</em></label><div class="in">Morocco <span style="margin-left:auto;color:#b3aba3">▾</span></div></div>
+        </div>
+        <div class="f"><label>Product interest</label><div class="in">PV Case Management <span style="margin-left:auto;color:#b3aba3">▾</span></div></div>
+        <div class="consent"><div class="box"></div><div>Send me occasional product news. Optional, and off by default.</div></div>
+        <div class="submit">Request a Demo</div>
+        <div class="legal">No uploads and no clinical free text. <a href="#">Privacy notice</a> · <a href="#">Report a safety issue</a> (goes to trained staff, not to marketing).</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><b>Request a Demo</b><span>Error state · focus on first error</span></div>
+      <div class="pbody2">
+        <div class="f"><label>Full name<em>*</em></label><div class="in err"></div><div class="errmsg">▲ Enter your name</div></div>
+        <div class="f"><label>Work email<em>*</em></label><div class="in err">amine.rahal@</div><div class="errmsg">▲ Enter a full work email address, for example name@company.com</div></div>
+        <div class="two">
+          <div class="f"><label>Organization<em>*</em></label><div class="in err"></div><div class="errmsg">▲ Enter your organization</div></div>
+          <div class="f"><label>Country<em>*</em></label><div class="in err">Select a country <span style="margin-left:auto;color:#b3aba3">▾</span></div><div class="errmsg">▲ Select a country</div></div>
+        </div>
+        <div class="f"><label>Product interest</label><div class="in">PV Case Management <span style="margin-left:auto;color:#b3aba3">▾</span></div></div>
+        <div class="consent"><div class="box"></div><div>Send me occasional product news. Optional, and off by default.</div></div>
+        <div class="submit" style="background:#d8d1c9;color:#fff">Request a Demo</div>
+        <div class="legal">Errors are announced with the field, not only in colour. Nothing is stored until every required field passes.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:22px">
+    <div class="ph"><b>Confirmation</b><span>DEM-03 · DEM-04</span></div>
+    <div class="confirm" style="display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center">
+      <div>
+        <div class="tick"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b53f12" stroke-width="2.4"><path d="M5 13l5 5L20 7"/></svg></div>
+        <h4>Request received</h4>
+        <p>We will reply within one working day. Keep the reference below if you need to follow up.</p>
+      </div>
+      <div>
+        <div class="refbox"><span>Reference</span><b>RX-2026-0418</b></div>
+        <div class="refbox" style="margin-top:8px"><span>Next step</span><span style="text-align:right">30-minute walkthrough<br>with the product team</span></div>
+        <div style="font-size:11.5px;color:#8b847e;margin-top:10px">Reloading this page creates no new request. No personal data appears in the URL.</div>
+      </div>
+    </div>
+  </div>
+  <p class="note">A safety report typed into this form never reaches marketing: it is routed to trained staff and acknowledged with a receipt time.</p>
+</div>
+
+<div class="wrap sec">
+  <div class="sec-h"><span class="n">B</span><h2>Design system</h2><span class="req">NAV-06 · DEL-05 (WCAG 2.2 AA)</span></div>
+  <div class="sys">
+    <div class="block">
+      <h5>Colour</h5>
+      <div class="sw">
+        <div><i style="background:#151210"></i><p><b>Ink</b>#151210</p></div>
+        <div><i style="background:#4b4440"></i><p><b>Ink 2</b>#4B4440</p></div>
+        <div><i style="background:#8b847e"></i><p><b>Muted</b>#8B847E</p></div>
+        <div><i style="background:#e8e3dd"></i><p><b>Rule</b>#E8E3DD</p></div>
+        <div><i style="background:#f8f5f2"></i><p><b>Sand</b>#F8F5F2</p></div>
+        <div><i style="background:#e2551d"></i><p><b>Rx orange</b>#E2551D</p></div>
+        <div><i style="background:#fdefe7"></i><p><b>Orange soft</b>#FDEFE7</p></div>
+        <div><i style="background:#ffffff;border-bottom:1px solid #eee"></i><p><b>Paper</b>#FFFFFF</p></div>
+      </div>
+      <h5>Type · Noto Sans, one family</h5>
+      <div class="type-row"><span class="s">70 / -3.8%</span><span style="font-size:40px;font-weight:700;letter-spacing:-.038em">You discover medicines.</span></div>
+      <div class="type-row"><span class="s">42 / -3.2%</span><span style="font-size:28px;font-weight:700;letter-spacing:-.032em">Three products, one record</span></div>
+      <div class="type-row"><span class="s">24 / -2%</span><span style="font-size:20px;font-weight:700;letter-spacing:-.02em">PV Case Management</span></div>
+      <div class="type-row"><span class="s">16 / 1.6</span><span style="font-size:14px;color:#4b4440">Body copy, 30-word section introductions</span></div>
+      <div class="type-row" style="border-bottom:none"><span class="s">11 / .14em</span><span class="lbl">Section label, uppercase</span></div>
+    </div>
+
+    <div class="block">
+      <h5>Spacing · 4px base</h5>
+      <div class="sp">
+        <div style="width:4px;height:4px"></div><div style="width:8px;height:8px"></div><div style="width:12px;height:12px"></div><div style="width:16px;height:16px"></div><div style="width:24px;height:24px"></div><div style="width:32px;height:32px"></div><div style="width:48px;height:48px"></div><div style="width:64px;height:64px"></div><div style="width:96px;height:96px"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin:-8px 0 22px">
+        <span class="mono" style="width:4px;color:#8b847e"></span>
+      </div>
+      <h5>Radius</h5>
+      <div style="display:flex;gap:14px;margin-bottom:24px">
+        <div style="width:56px;height:44px;border:1px solid #d7d0c9;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#8b847e">2</div>
+        <div style="width:56px;height:44px;border:1px solid #d7d0c9;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#8b847e">3</div>
+        <div style="width:56px;height:44px;border:1px solid #d7d0c9;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#8b847e">6</div>
+      </div>
+      <h5>Buttons and states</h5>
+      <div class="btns">
+        <span class="b p">Primary</span><span class="b s">Secondary</span><span class="b f">Focus</span><span class="b d">Disabled</span>
+      </div>
+      <h5>Fields</h5>
+      <div class="states">
+        <div class="in ph2">Default</div>
+        <div class="in foc">Focus</div>
+        <div class="in err">Error</div>
+        <div class="in">Filled</div>
+      </div>
+      <div style="font-size:11.5px;color:#8b847e;margin-top:12px">Body text 14.6:1 on white, muted labels 4.6:1, orange on white 3.9:1 and never used for small body text. Reduced motion disables the hero transition.</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap sec" style="padding-bottom:30px">
+  <div class="sec-h"><span class="n">C</span><h2>Where each requirement area lands</h2><span class="req">113 rows · RxLogix_Website_Requirements.xlsx</span></div>
+  <table>
+    <tr><th style="width:130px">Area</th><th style="width:150px">IDs</th><th>In this concept</th><th style="width:130px">Status</th></tr>
+    <tr><td><b>Navigation</b></td><td class="id">NAV-01 – 07</td><td>Sticky header with five menus and the demo action, one-level dropdown, breadcrumbs, footer links, 30-word introductions.</td><td><span class="tag done">Designed</span></td></tr>
+    <tr><td><b>Home</b></td><td class="id">HOM-01 – 11</td><td>All eleven blocks in order: headline, film, the 3 × 14 × 8 × 1 equation, products, domains, AI example, value, trust, story, what's new, closing demo.</td><td><span class="tag done">Designed</span></td></tr>
+    <tr><td><b>Platform</b></td><td class="id">PLA-01 – 05</td><td>Menu grouped 4 / 5 / 4 / 1 in one panel (PLA-01) and the shared module template (PLA-03 to 05). The architecture diagram, PLA-02, is not drawn.</td><td><span class="tag done">Designed</span></td></tr>
+    <tr><td><b>Modules</b></td><td class="id">MOD-01 – 14</td><td>One worked example on the template; the other thirteen use the same slots.</td><td><span class="tag tpl">Template</span></td></tr>
+    <tr><td><b>Solutions, Domains</b></td><td class="id">SOL-01 – 02 · DOM-01 – 08</td><td>Eight-domain grid on the homepage and on mobile, each label matching the Solutions index. Domain pages use one template; only the labels are drawn.</td><td><span class="tag done">Designed</span></td></tr>
+    <tr><td><b>PVOne.AI</b></td><td class="id">PVO-01 – 03</td><td>One worked example of suggestion, edit and reviewer sign-off (PVO-03). The agent directory, PVO-02, is not drawn.</td><td><span class="tag done">Designed</span></td></tr>
+    <tr><td><b>Value</b></td><td class="id">VAL-01 – 08</td><td>Metrics band with scope and evidence links (VAL-05 shape) and the release list slot (VAL-07). Figures are placeholders, not claims. Build versus buy and ROI pages are not drawn.</td><td><span class="tag tpl">Partial</span></td></tr>
+    <tr><td><b>Interact</b></td><td class="id">RES-01 – 08</td><td>What's new block on the homepage; the Interact index itself is out of this concept's scope.</td><td><span class="tag out">Later</span></td></tr>
+    <tr><td><b>Company</b></td><td class="id">COM-01 – 06</td><td>Footer destinations and the contact routing note.</td><td><span class="tag tpl">Partial</span></td></tr>
+    <tr><td><b>Demo</b></td><td class="id">DEM-01 – 07</td><td>Fields, validation, stored reference and confirmation drawn (DEM-01 to 04). Salesforce mapping, routing and retry (DEM-05 to 07) are build work.</td><td><span class="tag tpl">Design + spec</span></td></tr>
+    <tr><td><b>Utilities</b></td><td class="id">UTI-01 – 05</td><td>Language switch in the header (UTI-02), privacy and safety links on the form (UTI-03, UTI-04). Search results and the 404 page are not drawn.</td><td><span class="tag tpl">Partial</span></td></tr>
+    <tr><td><b>Delivery</b></td><td class="id">DEL-01 – 05</td><td>Accessibility rules and contrast values in the system panel (DEL-05). CMS, claims register, migration and QA are build work, not design.</td><td><span class="tag out">Build</span></td></tr>
+  </table>
+  <div class="foot">
+    <span>Concept design. No live build, no Salesforce connection, no CMS. Placeholder assets and illustrative figures are marked where they appear.</span>
+    <span class="mono">RxLogix · board 3 of 3</span>
+  </div>
+</div>
+
+</body>
+</html>
